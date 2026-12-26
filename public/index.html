@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Flip 7 Scoreboard</title>
+<meta name="description" content="A free live scoreboard for the card game Flip 7. Add scores round by round, count up a hand, and show the race to 200 on any screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c6b6e">
+<meta property="og:title" content="Flip 7 Scoreboard">
+<meta property="og:description" content="A live scoreboard for Flip 7. Score on a phone, show it on the big screen.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://flip7.tommcclean.me/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="board">
+<header><div><h1>Flip 7 Scoreboard</h1><p id="sub">Loading Scores</p></div><div id="fan" aria-hidden="true"></div></header>
+<div id="bar"><button class="go" id="add">Add Round Scores</button><button id="people">Players</button><button id="fresh">New Game</button><button id="sharebtn">Share</button><button id="bigon">Big Screen</button></div>
+<div id="win" hidden><h2 id="wintext"></h2><button id="again">Start Next Game</button></div>
+<p id="msg" role="status" hidden></p>
+<ol id="lanes" aria-label="Leaderboard"></ol>
+</main>
+<button id="exit">Exit Big Screen</button>
+<div id="rain" aria-hidden="true"></div>
+<section id="more"><div>
+<div><h2>Round by Round</h2><div class="scroll" id="hist"></div></div>
+<div><h2>Games Won</h2><ul id="wins"></ul><ul id="past"></ul></div>
+</div></section>
+<footer><p>An unofficial scoreboard made for family games. Not connected to the makers of Flip 7. By <a href="https://tommcclean.me">Tom McClean</a>.</p></footer>
+<dialog id="dscore" aria-labelledby="st"></dialog>
+<dialog id="dpeople" aria-labelledby="pt"></dialog>
+<dialog id="share" aria-labelledby="sht"></dialog>
+<dialog id="dask" class="small" aria-labelledby="at"></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
