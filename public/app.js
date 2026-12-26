@@ -145,3 +145,4 @@ addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;S=load();rend
 
 S=load();render();
 navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});

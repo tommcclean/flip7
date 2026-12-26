@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
-    "check": "node --check public/app.js && node --test test/*.test.js",
+    "check": "node --check public/app.js && node --check public/sw.js && node --test test/*.test.js",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
