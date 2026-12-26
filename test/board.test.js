@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD_ID, parseBoard } from '../src/board.ts';
+import { emptyBoard, parseBoard } from '../public/board.js';
 
 const good = () => ({
   target: 200,
   players: [{ id: 'a', name: 'Ann', color: '#ffc62e' }],
-  rounds: [{ id: 'r1', scores: { a: 41 as number | null } }, { id: 'r2', scores: { a: null } }],
+  rounds: [{ id: 'r1', scores: { a: 41 } }, { id: 'r2', scores: { a: null } }],
   games: [{ date: '2026-01-02', winner: 'a', finals: [{ id: 'a', name: 'Ann', total: 210 }] }],
 });
 
@@ -17,7 +17,4 @@ test('refuses bad values', () => {
     { ...good(), players: [{ id: 'a', name: 'Ann', color: 'red;x' }] }, { ...good(), players: Array(21).fill(good().players[0]) }])
     assert.equal(parseBoard(v), null);
 });
-test('board ids are long and plain', () => {
-  assert.ok(BOARD_ID.test('abcdefgh23456789'));
-  for (const id of ['short', 'ABCDEFGH23456789', 'abcdefgh2345678/']) assert.ok(!BOARD_ID.test(id));
-});
+test('an empty board is valid', () => assert.deepEqual(parseBoard(emptyBoard()), emptyBoard()));

@@ -1,11 +1,11 @@
+import { parseBoard, emptyBoard } from './board.js';
+
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COL=['#ff7f6b','#ffc62e','#5fcbe8','#a5d84a','#c6a0ff','#ff9fce','#ffa24a','#6fe0b5'],NUM=['#d63a26','#0c6b6e','#8a3fc0','#c06a00','#1c7a3d','#1f62b5','#c22468'];
 const MAX=171,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const blank=()=>({rev:0,target:200,players:[],rounds:[],games:[]});
-const norm=d=>({rev:+d?.rev||0,target:+d?.target||200,players:Array.isArray(d?.players)?d.players:[],rounds:Array.isArray(d?.rounds)?d.rounds:[],games:Array.isArray(d?.games)?d.games:[]});
-const CODE=/^\/b\/([a-z0-9]{16,32})\/?$/;
-let S=null,server=null,saving=0,queue=Promise.resolve(),API='',draft=null,celebrated=null,undo=null,toastT;
+const KEY='flip7-board';
+let S=null,draft=null,celebrated=null,undo=null,toastT;
 const col=p=>COL.includes(p.color)?p.color:COL[0];
 const total=(p,s=S)=>s.rounds.reduce((a,r)=>a+(Number(r.scores?.[p.id])||0),0);
 const ranked=(s=S)=>s.players.map((p,i)=>({p,i,t:total(p,s)})).sort((a,b)=>b.t-a.t||a.i-b.i);
@@ -17,27 +17,15 @@ $('fan').innerHTML=[1,2,3,4,5,6,7].map(n=>`<i style="--n:${n};--c:${NUM[n-1]}">$
 function say(t,canUndo){clearTimeout(toastT);$('toast').hidden=false;$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!canUndo;toastT=setTimeout(()=>$('toast').hidden=true,canUndo?8000:5000)}
 $('toast').lastChild.onclick=()=>{if(!undo)return;if(S.rev!==undo.rev)return say('The board has changed since, so that can\'t be undone');const b=undo.before;undo=null;$('toast').hidden=true;commit(()=>structuredClone(b))};
 
-/* Saves go out one at a time. The server refuses one made from an out-of-date board, so nobody's scores are lost. */
-function commit(fn,text){
+/* The board lives in this browser's localStorage. */
+function load(){try{const b=JSON.parse(localStorage.getItem(KEY)),p=parseBoard(b);if(p)return{rev:Number(b.rev)||0,...p}}catch{}return{rev:0,...emptyBoard()}}
+async function commit(fn,text){
   const before=structuredClone(S),next=fn(structuredClone(S));next.rev=before.rev+1;
+  try{localStorage.setItem(KEY,JSON.stringify(next))}catch{undo=null;render();say('That did not save. This browser is blocking or out of storage');return false}
   S=next;render();
   if(text){undo={before,rev:next.rev};say(text,true)}
-  saving++;
-  return queue=queue.then(async()=>{
-    let ok=false,why='That did not save. Check your connection and try again';
-    try{
-      const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:before.rev,board:next}),signal:AbortSignal.timeout(12000)});
-      const d=await r.json();
-      if(r.ok){ok=true;keep(d)}else if(r.status===409){keep(d.board);why='Another screen changed the board first. Check it and try again'}
-    }catch{}
-    saving--;
-    if(!ok){undo=null;S=structuredClone(server);render();say(why)}
-    else if(!saving&&server.rev>S.rev){S=structuredClone(server);render()}
-    return ok;
-  });
+  return true;
 }
-const keep=d=>{d=norm(d);if(!server||d.rev>=server.rev)server=d};
-function arrive(d){keep(d);if(saving||(S&&server.rev<=S.rev))return;S=structuredClone(server);show();if($('dpeople').open&&!$('dpeople').contains(document.activeElement))drawList()}
 
 function render(){
   if(!S)return;
@@ -86,12 +74,12 @@ function drawScores(focus){
 async function saveRound(){
   const bad=S.players.find(p=>+(draft.vals[p.id]||0)>MAX);
   if(bad){$('serr').textContent=`${bad.name}'s score is too high. The most a round can score is ${MAX}.`;$('s-'+bad.id)?.focus();return}
-  if(!draft.id&&S.rounds.length!==draft.base){draft.base=S.rounds.length;drawScores();$('serr').textContent=`Another screen just added Round ${S.rounds.length}. Save again to add this as Round ${S.rounds.length+1}.`;return}
-  if(draft.id&&!S.rounds.some(r=>r.id===draft.id)){$('serr').textContent='Another screen deleted this round.';return}
+  if(!draft.id&&S.rounds.length!==draft.base){draft.base=S.rounds.length;drawScores();$('serr').textContent=`Another tab just added Round ${S.rounds.length}. Save again to add this as Round ${S.rounds.length+1}.`;return}
+  if(draft.id&&!S.rounds.some(r=>r.id===draft.id)){$('serr').textContent='Another tab deleted this round.';return}
   const keep=draft,n=keep.id?S.rounds.findIndex(r=>r.id===keep.id)+1:S.rounds.length+1;
   $('dscore').close();
   const ok=await commit(s=>{const r=keep.id?s.rounds.find(x=>x.id===keep.id):{id:uid(),scores:{}};s.players.forEach(p=>{const v=(keep.vals[p.id]||'').trim();if(v)r.scores[p.id]=+v;else if(!keep.id||r.scores[p.id]!==undefined)r.scores[p.id]=null});if(!keep.id)s.rounds.push(r);return s},`Round ${n} saved`);
-  if(!ok){draft=keep;draft.base=S.rounds.length;drawScores();$('serr').textContent='That did not save. Check the board, then save again.'}
+  if(!ok){draft=keep;draft.base=S.rounds.length;drawScores();$('serr').textContent='That did not save. This browser is blocking or out of storage.'}
 }
 const handScore=c=>c.n.reduce((a,b)=>a+b,0)*(c.m.includes('x2')?2:1)+c.m.reduce((a,m)=>a+(m==='x2'?0:+m),0)+(c.n.length===7?15:0);
 function drawPick(){
@@ -135,46 +123,25 @@ $('bigon').onclick=async()=>{big(true);try{await document.documentElement.reques
 $('exit').onclick=()=>{big(false);lock?.release?.();if(document.fullscreenElement)document.exitFullscreen()};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){big(false);lock?.release?.()}});
 
-/* sharing and backups */
-$('sharebtn').onclick=()=>{
-  const d=$('share');
-  d.innerHTML=`<div class="dh"><div><h2 id="sht">Share This Board</h2><p>Score on one phone, show it on another</p></div>${minis([1,7,2])}</div><div class="db"><p class="hint">Anyone with this link can see and change the scores.</p><input id="link" readonly aria-label="Board link" value="${esc(location.href)}"><div class="two" style="margin-top:10px"><button class="go" id="copy">Copy Link</button></div><h3>Backup</h3><p class="hint">Save the players, scores and past games to a file, or bring them back from one.</p><div class="two"><button id="down">Download Backup</button><button id="up">Restore Backup</button></div><input type="file" id="file" accept=".json,application/json" hidden><h3>Another Board</h3><p class="hint">Start an empty board with its own link. This one stays at its link.</p><button id="fork">New Board</button><p class="err" id="sherr" role="alert"></p></div><div class="df"><button class="go" id="shdone">Done</button></div>`;
+/* backups */
+$('backup').onclick=()=>{
+  const d=$('dbackup');
+  d.innerHTML=`<div class="dh"><div><h2 id="bt">Backup</h2><p>Your scores are saved in this browser</p></div>${minis([1,7,2])}</div><div class="db"><p>They stay on this device. Clearing your browser data deletes them, so download a backup to keep them safe or move them to another device.</p><p class="err" id="berr" role="alert"></p><div class="two"><button class="go" id="down">Download Backup</button><button id="up">Restore Backup</button></div><input type="file" id="file" accept=".json,application/json" hidden></div><div class="df"><button class="go" id="bdone">Done</button></div>`;
   d.showModal();
-  $('shdone').onclick=()=>d.close();
-  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Link Copied'}catch{$('link').select()}};
+  $('bdone').onclick=()=>d.close();
   $('down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='flip7-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
   $('up').onclick=()=>$('file').click();
   $('file').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
-    let b;try{b=JSON.parse(await f.text())}catch{}
-    if(!b||!Array.isArray(b.players)||!Array.isArray(b.rounds)||!Array.isArray(b.games))return $('sherr').textContent='That file is not a scoreboard backup.';
-    const go=()=>{d.close();commit(()=>norm(b),'Backup restored')};
+    let b;try{b=parseBoard(JSON.parse(await f.text()))}catch{}
+    if(!b)return $('berr').textContent='That file is not a scoreboard backup.';
+    const go=()=>{d.close();commit(()=>b,'Backup restored')};
     S.players.length||S.games.length?ask('Replace This Board?','The backup takes the place of everything on this board.','Replace Board',go):go();
   };
-  $('fork').onclick=()=>location.assign('/b/'+newCode());
 };
 
-['add','people','fresh','sharebtn'].forEach(i=>$(i).disabled=true);
-const show=()=>{$('sharebtn').disabled=false;render()};
-const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'abcdefghijklmnopqrstuvwxyz234567'[b%32]).join('');
-const recall=()=>{try{return localStorage.getItem('board')}catch{return null}};
+/* A change in one tab shows in the others. */
+addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null)return;S=load();render();if($('dpeople').open)drawList()});
 
-function listen(wait=1000){
-  let ws,beat,alive;
-  const again=()=>{clearInterval(beat);setTimeout(()=>listen(Math.min(wait*2,30000)),wait)};
-  try{ws=new WebSocket(API.replace(/^http/,'ws')+'/live')}catch{return again()}
-  ws.onopen=()=>{wait=1000;alive=true;beat=setInterval(()=>{if(!alive)return ws.close();alive=false;ws.send('ping')},25000)};
-  ws.onmessage=e=>{alive=true;if(e.data!=='pong')arrive(JSON.parse(e.data))};
-  ws.onclose=again;
-}
-async function refresh(){const r=await fetch(API,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;arrive(await r.json())}
-async function start(){
-  let code=location.pathname.match(CODE)?.[1];
-  if(!code){code=recall();if(!CODE.test('/b/'+code))code=newCode();history.replaceState(null,'','/b/'+code)}
-  try{localStorage.setItem('board',code)}catch{}
-  API=location.origin+'/api/boards/'+code;
-  listen();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(()=>{})});
-  try{await refresh()}catch{if(!S){$('sub').textContent='Still connecting';$('msg').hidden=false;$('msg').textContent='The scores are taking a while to load. Check your connection.'}}
-}
-start();
+S=load();render();
+navigator.storage?.persist?.().catch(()=>{});

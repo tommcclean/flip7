@@ -59,7 +59,7 @@ tfoot td,tfoot th{border:0;font:400 24px/1 var(--show);padding-top:14px}tfoot th
 #past{margin:0;padding:0;list-style:none}#past li{padding:9px 0;border-top:2px solid #1d1a331f}
 @media(max-width:600px){th,td{padding-inline:5px;font-size:15px}thead th span{padding-inline:6px}tbody th button{font-size:14px}}@media(max-width:760px){#more>div{grid-template-columns:minmax(0,1fr)}}
 dialog{width:min(560px,calc(100vw - 24px));height:min(680px,calc(100dvh - 24px));margin:auto;border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008}
-dialog.small{height:auto}
+dialog.small{height:fit-content;max-height:calc(100dvh - 24px)}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#04292dcc}
 .dh{flex:none;background:var(--c,var(--sun));padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}
@@ -85,8 +85,6 @@ input{height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff
 #toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:8px 10px 8px 18px;font-weight:600;max-width:calc(100vw - 32px);min-height:60px}
 #toast button{color:var(--ink);background:var(--sun)}
 @media(max-width:600px){.wide{display:none}#deck{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.row input.sc{width:84px}#toast{bottom:84px;width:max-content}.row button{padding-inline:10px}}
-#share input{width:100%;font-size:16px}
-#share h3{margin:22px 0 6px}#share .hint{margin-bottom:10px}
 .two{display:flex;flex-wrap:wrap;gap:10px}
 footer{background:var(--card);padding:0 max(4vw,16px) 28px;color:#514c68;font-size:14px}footer p{max-width:1240px;margin:auto}footer a{color:inherit}
 @media(max-width:600px){footer{padding-bottom:96px}}
