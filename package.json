@@ -7,9 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "wrangler dev",
-    "check": "node --check public/app.js && node --check public/sw.js && node --test test/*.test.js",
-    "deploy": "wrangler deploy"
+    "dev": "wrangler pages dev",
+    "check": "node --check public/app.js && node --check public/sw.js && node --check scripts/pages.mjs && node --test test/*.test.js",
+    "deploy": "wrangler pages deploy --project-name flip7-tommcclean --branch main"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

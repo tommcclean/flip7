@@ -21,7 +21,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npx wrangler deploy --dry-run
 
   deploy:
     needs: check
@@ -48,4 +47,8 @@ jobs:
           cache: npm
       - name: Deploy and attach flip7.tommcclean.me
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        run: npm ci && npx wrangler deploy
+        run: |
+          npm ci
+          node scripts/pages.mjs create
+          npx wrangler pages deploy --project-name flip7-tommcclean --branch main
+          node scripts/pages.mjs attach
