@@ -40,3 +40,7 @@ And one DNS record at Namecheap, added after the first deploy:
 | CNAME | `flip7` | `flip7-tommcclean.pages.dev` |
 
 The first deploy's summary shows the exact value.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts in `public/fonts` are under the SIL Open Font License, included beside them. The licence does not cover the Flip 7 name, which belongs to its owners.

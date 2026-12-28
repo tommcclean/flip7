@@ -2,6 +2,7 @@
   "name": "flip7.tommcclean.me",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
