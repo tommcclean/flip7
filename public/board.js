@@ -1,5 +1,10 @@
-/* The board's shape: { target, players, rounds, games }. A score of null is a bust; a player missing from a round was not playing. */
-export const emptyBoard = () => ({ target: 200, players: [], rounds: [], games: [] });
+/* The board's shape: { target, bonus, off, players, rounds, games }. A score of null is a bust; a player missing from a round was not playing. */
+/* Every card that scores. `off` lists the ones taken out of the deck. */
+export const NUMBERS = Array.from({ length: 13 }, (_, i) => String(i));
+export const BONUSES = ['+2', '+4', '+6', '+8', '+10', 'x2'];
+export const CARDS = [...NUMBERS, ...BONUSES];
+
+export const emptyBoard = () => ({ target: 200, bonus: 15, off: [], players: [], rounds: [], games: [] });
 
 const obj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -35,5 +40,8 @@ export function parseBoard(v) {
     }
     games.push({ date: g.date, winner: g.winner, finals });
   }
-  return { target: v.target, players, rounds, games };
+  // Settings came later, so boards and backups without them get the standard rules.
+  const bonus = v.bonus === undefined ? 15 : v.bonus, off = v.off === undefined ? [] : v.off;
+  if (!count(bonus, 999) || !list(off, 40) || !off.every(c => CARDS.includes(c))) return null;
+  return { target: v.target, bonus, off: CARDS.filter(c => off.includes(c)), players, rounds, games };
 }

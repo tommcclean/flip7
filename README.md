@@ -8,7 +8,9 @@ Unofficial, and not connected to the makers of Flip 7.
 
 - **Page:** plain HTML, CSS and JavaScript in `public/`, with no build step and no server code.
 - **Scores:** saved in the browser's localStorage, so each browser has its own board and nothing leaves the device.
-- **Moving devices:** Backup downloads the players, scores and past games to a file, and restores them from one.
+- **Welcome:** first-time visitors get three cards showing how it works, and can add their players on the last. It can be replayed from Settings.
+- **Settings:** points to win, the Flip 7 bonus, and which cards are in the deck. They are saved with the board.
+- **Moving devices:** Backup, under Settings, downloads the players, scores and past games to a file, and restores them from one.
 - **Offline:** it installs as an app and opens without a connection, through `public/sw.js`. A new file in `public/` must be added to its list; a test checks this.
 - **Hosting:** Cloudflare Pages. The DNS for `tommcclean.me` is at Namecheap, and Workers can only use a custom domain whose DNS is on Cloudflare.
 
